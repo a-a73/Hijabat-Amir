@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hijabat Amir</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+    
+    * {
+      font-family: 'Cairo', sans-serif;
+    }
+    
+    .gradient-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .gradient-secondary {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(180deg, #fdfbfb 0%, #ebedee 100%);
+    }
+    
+    .product-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+    
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .category-btn {
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .category-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .category-btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .category-btn-active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .modal-content {
+      animation: slideUp 0.3s ease;
+      max-width: 90%;
+      max-height: 90%;
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .shine-effect {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .shine-effect::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.3) 50%,
+        transparent 70%
+      );
+      transform: rotate(45deg);
+      animation: shine 3s infinite;
+    }
+    
+    @keyframes shine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+    
+    .admin-panel {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      z-index: 2000;
+      overflow-y: auto;
+    }
+    
+    .admin-panel.active {
+      display: block;
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 16px 32px;
+      border-radius: 50px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      z-index: 3000;
+      animation: slideUpToast 0.3s ease;
+      font-weight: 600;
+    }
+    
+    @keyframes slideUpToast {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+    
+    .loading-spinner {
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .settings-panel {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      z-index: 2000;
+      overflow-y: auto;
+    }
+    
+    .settings-panel.active {
+      display: block;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full gradient-bg overflow-auto">
+  <div class="min-h-full w-full"><!-- Header -->
+   <header class="gradient-primary text-white py-8 px-4 shadow-2xl relative overflow-hidden">
+    <div class="shine-effect absolute inset-0"></div>
+    <div class="max-w-6xl mx-auto relative z-10">
+     <div class="text-center">
+      <h1 id="store-title" class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold mb-2 md:mb-3 px-2">متجر الأناقة العربية</h1>
+      <p id="store-description" class="text-base sm:text-lg md:text-xl text-white/90 mb-3 md:mb-4 px-2">أجمل تشكيلة من الحجابات والشالات وأطقم الصلاة</p>
+      <div class="flex gap-2 md:gap-3 justify-center flex-wrap px-2"><button onclick="toggleControlPanel()" class="bg-black hover:bg-gray-800 w-[2px] h-[2px] rounded-full transition-all duration-300 shadow-lg hover:shadow-xl" title="لوحة التحكم"> </button>
+      </div>
+     </div>
+    </div>
+   </header><!-- Shipping Banner -->
+   <div class="gradient-secondary text-white py-3 md:py-4 px-3 md:px-4 text-center font-bold text-sm sm:text-base md:text-lg shadow-lg"><span id="shipping-text">🚚 يوجد لدينا شحن من سوريا إلى جميع الدول العربية</span>
+   </div><!-- Category Buttons -->
+   <nav class="py-4 md:py-6 lg:py-8 px-3 md:px-4">
+    <div class="max-w-4xl mx-auto flex flex-wrap justify-center gap-2 sm:gap-3 md:gap-4"><button onclick="showCategory('prayer')" id="btn-prayer" class="category-btn category-btn-active px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 rounded-xl md:rounded-2xl font-bold text-sm sm:text-base md:text-lg text-white shadow-xl"> 🕌 أطقم صلاة </button> <button onclick="showCategory('shawls')" id="btn-shawls" class="category-btn bg-white hover:bg-gray-50 px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 rounded-xl md:rounded-2xl font-bold text-sm sm:text-base md:text-lg text-gray-800 shadow-xl"> 🧣 شالات </button> <button onclick="showCategory('hijabs')" id="btn-hijabs" class="category-btn bg-white hover:bg-gray-50 px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 rounded-xl md:rounded-2xl font-bold text-sm sm:text-base md:text-lg text-gray-800 shadow-xl">  حجابات </button>
+    </div>
+   </nav><!-- Products Grid -->
+   <main class="px-3 md:px-4 pb-8 md:pb-12">
+    <div id="products-container" class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6"><!-- Products will be injected here -->
+    </div>
+    <div id="empty-message" class="text-center py-12 md:py-16 lg:py-20 text-gray-500 px-4">
+     <svg class="w-20 h-20 md:w-28 lg:w-32 md:h-28 lg:h-32 mx-auto mb-4 md:mb-6 opacity-50" viewbox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="2" fill="none" /> <path d="M35 45 L45 45 M55 45 L65 45 M35 65 Q50 55 65 65" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+     </svg>
+     <p class="text-lg sm:text-xl md:text-2xl font-bold mb-2">لا توجد منتجات في هذا القسم</p>
+     <p class="text-sm sm:text-base md:text-lg">استخدم زر "إضافة منتج" إضافة منتجات جديدة</p>
+    </div>
+   </main><!-- Contact Section -->
+   <section class="py-8 md:py-10 lg:py-12 px-3 md:px-4 bg-white/50">
+    <div class="max-w-4xl mx-auto text-center">
+     <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 md:mb-6 text-gray-800">📞 للتواصل معنا</h2>
+     <div class="bg-white rounded-2xl md:rounded-3xl shadow-2xl p-5 sm:p-6 md:p-8 inline-block">
+      <p class="text-lg sm:text-xl md:text-2xl font-bold text-gray-700 mb-2">رقم الهاتف</p><a id="phone-link" class="text-2xl sm:text-3xl md:text-4xl font-extrabold gradient-primary bg-clip-text text-transparent hover:scale-110 inline-block transition-transform duration-300"> +963 xxx xxx xxx </a>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer class="gradient-primary text-white py-6 md:py-8 px-3 md:px-4 text-center">
+    <div class="max-w-4xl mx-auto">
+     <p id="copyright-text" class="text-base md:text-lg font-bold">جميع الحقوق محفوظة © 2026</p>
+    </div>
+   </footer><!-- Image Modal -->
+   <div id="imageModal" class="modal" onclick="closeModal()">
+    <div class="modal-content relative" onclick="event.stopPropagation()"><button onclick="closeModal()" class="absolute -top-4 -right-4 bg-white text-gray-800 w-12 h-12 rounded-full shadow-2xl hover:bg-gray-100 transition-all duration-300 font-bold text-2xl z-10"> ✕ </button> <img id="modalImage" src="" alt="" class="max-w-full max-h-full rounded-2xl shadow-2xl">
+    </div>
+   </div><!-- Control Panel -->
+   <div id="controlPanel" class="admin-panel">
+    <div class="max-w-6xl mx-auto p-3 md:p-6 lg:p-8">
+     <div class="bg-gradient-to-br from-white via-purple-50/30 to-white rounded-3xl shadow-2xl overflow-hidden relative border-2 border-purple-100"><!-- Header Section -->
+      <div class="gradient-primary text-white p-6 md:p-8 relative overflow-hidden">
+       <div class="shine-effect absolute inset-0"></div><button onclick="toggleControlPanel()" class="absolute top-4 left-4 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white w-10 h-10 md:w-12 md:h-12 rounded-full shadow-lg transition-all duration-300 font-bold text-xl md:text-2xl z-10"> ✕ </button>
+       <h2 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-center relative z-10">⚙️ لوحة التحكم</h2>
+       <p class="text-center text-white/90 mt-2 text-sm md:text-base relative z-10">إدارة متجرك بكل سهولة</p>
+      </div><!-- Tab Navigation -->
+      <div class="bg-white border-b-2 border-gray-100">
+       <div class="flex gap-1 p-2 md:p-4 overflow-x-auto"><button onclick="switchTab('add')" id="tab-add" class="tab-btn flex-1 min-w-[120px] px-4 md:px-6 py-3 md:py-4 font-bold text-sm md:text-base lg:text-lg whitespace-nowrap rounded-xl transition-all duration-300 gradient-primary text-white shadow-lg">
+         <div class="flex flex-col items-center gap-1"><span class="text-xl md:text-2xl">➕</span> <span>إضافة منتج</span>
+         </div></button> <button onclick="switchTab('manage')" id="tab-manage" class="tab-btn flex-1 min-w-[120px] px-4 md:px-6 py-3 md:py-4 font-bold text-sm md:text-base lg:text-lg whitespace-nowrap rounded-xl transition-all duration-300 bg-gray-100 text-gray-600 hover:bg-gray-200">
+         <div class="flex flex-col items-center gap-1"><span class="text-xl md:text-2xl">📋</span> <span>إدارة المنتجات</span>
+         </div></button> <button onclick="switchTab('settings')" id="tab-settings" class="tab-btn flex-1 min-w-[120px] px-4 md:px-6 py-3 md:py-4 font-bold text-sm md:text-base lg:text-lg whitespace-nowrap rounded-xl transition-all duration-300 bg-gray-100 text-gray-600 hover:bg-gray-200">
+         <div class="flex flex-col items-center gap-1"><span class="text-xl md:text-2xl">⚙️</span> <span>الإعدادات</span>
+         </div></button>
+       </div>
+      </div><!-- Content Area -->
+      <div class="p-4 md:p-6 lg:p-10"><!-- Add Product Tab -->
+       <div id="addTab" class="tab-content">
+        <form id="addProductForm" class="space-y-5 md:space-y-6">
+         <div><label for="category" class="block text-lg font-bold text-gray-700 mb-2">القسم</label> <select id="category" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none text-lg"> <option value="">اختر القسم</option> <option value="prayer">أطقم صلاة</option> <option value="shawls">شالات</option> <option value="hijabs">حجابات</option> </select>
+         </div>
+         <div><label for="productName" class="block text-lg font-bold text-gray-700 mb-2">اسم المنتج</label> <input type="text" id="productName" required placeholder="مثال: حجاب شيفون أنيق" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none text-lg">
+         </div>
+         <div><label for="description" class="block text-lg font-bold text-gray-700 mb-2">وصف المنتج</label> <textarea id="description" required rows="3" placeholder="أضف وصف مختصر للمنتج" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none text-lg resize-none"></textarea>
+         </div>
+         <div><label class="block text-lg font-bold text-gray-700 mb-2">اختر طريقة إضافة الصورة</label>
+          <div class="flex gap-3 mb-4"><button type="button" onclick="switchToUpload()" id="uploadModeBtn" class="flex-1 bg-purple-600 text-white px-4 py-3 rounded-xl font-bold transition-all"> 📱 رفع من الهاتف </button> <button type="button" onclick="switchToUrl()" id="urlModeBtn" class="flex-1 bg-gray-200 text-gray-700 px-4 py-3 rounded-xl font-bold transition-all"> 🔗 رابط صورة </button>
+          </div>
+          <div id="uploadSection"><label for="imageFile" class="block w-full px-4 py-8 border-2 border-dashed border-gray-300 rounded-xl hover:border-purple-500 cursor-pointer transition-all text-center bg-gray-50 hover:bg-purple-50">
+            <div class="text-4xl mb-2">
+             📸
+            </div>
+            <div class="text-lg font-bold text-gray-700">
+             اضغط لاختيار صورة
+            </div>
+            <div class="text-sm text-gray-500 mt-1">
+             من معرض الصور
+            </div></label> <input type="file" id="imageFile" accept="image/*" class="hidden">
+           <div id="imagePreview" class="mt-4 hidden"><img id="previewImg" src="" alt="معاينة" class="w-full max-h-64 object-contain rounded-xl border-2 border-gray-200"> <button type="button" onclick="removeImage()" class="mt-2 w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-xl font-bold"> 🗑️ إزالة الصورة </button>
+           </div>
+          </div>
+          <div id="urlSection" class="hidden"><input type="url" id="imageUrl" placeholder="https://example.com/image.jpg" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none text-lg">
+           <p class="text-sm text-gray-500 mt-2">ملاحظة: يجب أن يكون رابط الصورة يبدأ بـ https://</p>
+          </div>
+         </div><button type="submit" id="submitBtn" class="w-full gradient-primary text-white py-4 rounded-xl font-bold text-xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"> ✨ إضافة المنتج </button>
+        </form>
+       </div><!-- Manage Products Tab -->
+       <div id="manageTab" class="tab-content hidden">
+        <div class="space-y-4" id="manageProductsList"><!-- Products list will be rendered here -->
+        </div>
+       </div><!-- Settings Tab -->
+       <div id="settingsTab" class="tab-content hidden">
+        <form id="settingsForm" class="space-y-6">
+         <div><label for="settingsStoreTitle" class="block text-lg font-bold text-gray-700 mb-2">اسم المتجر</label> <input type="text" id="settingsStoreTitle" placeholder="اسم المتجر" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none text-lg">
+         </div>
+         <div><label for="settingsStoreDescription" class="block text-lg font-bold text-gray-700 mb-2">وصف المتجر</label> <textarea id="settingsStoreDescription" rows="2" placeholder="وصف المتجر" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none text-lg resize-none"></textarea>
+         </div>
+         <div><label for="settingsPhoneNumber" class="block text-lg font-bold text-gray-700 mb-2">رقم الهاتف</label> <input type="text" id="settingsPhoneNumber" placeholder="+963 xxx xxx xxx" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none text-lg">
+         </div>
+         <div><label for="settingsShippingText" class="block text-lg font-bold text-gray-700 mb-2">نص الشحن</label> <input type="text" id="settingsShippingText" placeholder="نص الشحن" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none text-lg">
+         </div>
+         <div><label for="settingsCopyright" class="block text-lg font-bold text-gray-700 mb-2">نص ال��قوق المحفوظة</label> <input type="text" id="settingsCopyright" placeholder="��ميع ا��حقوق محفوظة © 2026" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none text-lg">
+         </div><button type="submit" class="w-full gradient-primary text-white py-4 rounded-xl font-bold text-xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"> 💾 حفظ الإعدادات </button>
+        </form>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+   <script>
+    let allProducts = [];
+    let currentCategory = 'prayer';
+    let siteSettings = {
+      storeTitle: 'متجر الأناقة العربية',
+      storeDescription: 'أجمل تشكيلة من الحجابات والشالات وأطقم الصلاة',
+      phoneNumber: '+963 xxx xxx xxx',
+      shippingText: '🚚 يوجد لدينا شحن من سوريا إلى جميع الدول العربية',
+      copyright: '��ميع الحقوق محفوظة © 2026'
+    };
+    
+    let uploadedImageData = null;
+    let imageMode = 'upload'; // 'upload' or 'url'
+
+    // Load data from localStorage
+    function loadData() {
+      const savedProducts = localStorage.getItem('products');
+      if (savedProducts) {
+        allProducts = JSON.parse(savedProducts);
+      }
+      
+      const savedSettings = localStorage.getItem('siteSettings');
+      if (savedSettings) {
+        siteSettings = JSON.parse(savedSettings);
+        updateSiteSettings();
+      }
+    }
+
+    // Save products to localStorage
+    function saveProducts() {
+      localStorage.setItem('products', JSON.stringify(allProducts));
+    }
+
+    // Save settings to localStorage
+    function saveSettings() {
+      localStorage.setItem('siteSettings', JSON.stringify(siteSettings));
+    }
+
+    // Update site settings display
+    function updateSiteSettings() {
+      document.getElementById('store-title').textContent = siteSettings.storeTitle;
+      document.getElementById('store-description').textContent = siteSettings.storeDescription;
+      document.getElementById('phone-link').textContent = siteSettings.phoneNumber;
+      document.getElementById('phone-link').href = `tel:${siteSettings.phoneNumber}`;
+      document.getElementById('shipping-text').textContent = siteSettings.shippingText;
+      document.getElementById('copyright-text').textContent = siteSettings.copyright;
+    }
+
+    // Switch between upload and URL modes
+    function switchToUpload() {
+      imageMode = 'upload';
+      document.getElementById('uploadSection').classList.remove('hidden');
+      document.getElementById('urlSection').classList.add('hidden');
+      document.getElementById('uploadModeBtn').classList.remove('bg-gray-200', 'text-gray-700');
+      document.getElementById('uploadModeBtn').classList.add('bg-purple-600', 'text-white');
+      document.getElementById('urlModeBtn').classList.remove('bg-purple-600', 'text-white');
+      document.getElementById('urlModeBtn').classList.add('bg-gray-200', 'text-gray-700');
+    }
+
+    function switchToUrl() {
+      imageMode = 'url';
+      document.getElementById('uploadSection').classList.add('hidden');
+      document.getElementById('urlSection').classList.remove('hidden');
+      document.getElementById('urlModeBtn').classList.remove('bg-gray-200', 'text-gray-700');
+      document.getElementById('urlModeBtn').classList.add('bg-purple-600', 'text-white');
+      document.getElementById('uploadModeBtn').classList.remove('bg-purple-600', 'text-white');
+      document.getElementById('uploadModeBtn').classList.add('bg-gray-200', 'text-gray-700');
+    }
+
+    // Handle image file selection
+    document.getElementById('imageFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          uploadedImageData = event.target.result;
+          document.getElementById('previewImg').src = uploadedImageData;
+          document.getElementById('imagePreview').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Remove uploaded image
+    function removeImage() {
+      uploadedImageData = null;
+      document.getElementById('imageFile').value = '';
+      document.getElementById('imagePreview').classList.add('hidden');
+    }
+
+    // Render products
+    function renderProducts(category) {
+      const container = document.getElementById('products-container');
+      const emptyMessage = document.getElementById('empty-message');
+      const categoryProducts = allProducts.filter(p => p.category === category);
+      
+      if (categoryProducts.length === 0) {
+        container.innerHTML = '';
+        emptyMessage.style.display = 'block';
+        return;
+      }
+      
+      emptyMessage.style.display = 'none';
+      container.innerHTML = categoryProducts.map(product => `
+        <div class="product-card bg-white rounded-xl md:rounded-2xl shadow-lg overflow-hidden relative">
+          <div class="aspect-square bg-gray-100 overflow-hidden" onclick="openImageModal('${product.imageUrl}')">
+            <img src="${product.imageUrl}" alt="${product.name}" loading="lazy" class="w-full h-full object-cover hover:scale-110 transition-transform duration-500" onerror="console.error('Image failed to load:', this.src); this.style.background='linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)'; this.alt='الصورة غير متاحة';">
+          </div>
+          <div class="p-3 sm:p-4 md:p-5">
+            <h3 class="text-base sm:text-lg md:text-xl font-bold text-gray-800 mb-1 md:mb-2">${product.name}</h3>
+            <p class="text-gray-600 text-xs sm:text-sm">${product.description}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Show category
+    function showCategory(category) {
+      currentCategory = category;
+      
+      const buttons = {
+        prayer: document.getElementById('btn-prayer'),
+        shawls: document.getElementById('btn-shawls'),
+        hijabs: document.getElementById('btn-hijabs')
+      };
+      
+      Object.keys(buttons).forEach(key => {
+        if (key === category) {
+          buttons[key].classList.add('category-btn-active', 'text-white');
+          buttons[key].classList.remove('bg-white', 'text-gray-800');
+        } else {
+          buttons[key].classList.remove('category-btn-active', 'text-white');
+          buttons[key].classList.add('bg-white', 'text-gray-800');
+        }
+      });
+      
+      renderProducts(category);
+    }
+
+    // Toggle control panel
+    function toggleControlPanel() {
+      const panel = document.getElementById('controlPanel');
+      panel.classList.toggle('active');
+      if (panel.classList.contains('active')) {
+        switchTab('add');
+        document.getElementById('addProductForm').reset();
+        uploadedImageData = null;
+        document.getElementById('imagePreview').classList.add('hidden');
+        switchToUpload();
+      }
+    }
+
+    // Switch between tabs
+    function switchTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.add('hidden');
+      });
+      
+      // Remove active state from all tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('gradient-primary', 'text-white', 'shadow-lg');
+        btn.classList.add('bg-gray-100', 'text-gray-600');
+      });
+      
+      // Show selected tab
+      if (tabName === 'add') {
+        document.getElementById('addTab').classList.remove('hidden');
+        const btn = document.getElementById('tab-add');
+        btn.classList.remove('bg-gray-100', 'text-gray-600');
+        btn.classList.add('gradient-primary', 'text-white', 'shadow-lg');
+      } else if (tabName === 'manage') {
+        document.getElementById('manageTab').classList.remove('hidden');
+        const btn = document.getElementById('tab-manage');
+        btn.classList.remove('bg-gray-100', 'text-gray-600');
+        btn.classList.add('gradient-primary', 'text-white', 'shadow-lg');
+        renderManageProducts();
+      } else if (tabName === 'settings') {
+        document.getElementById('settingsTab').classList.remove('hidden');
+        const btn = document.getElementById('tab-settings');
+        btn.classList.remove('bg-gray-100', 'text-gray-600');
+        btn.classList.add('gradient-primary', 'text-white', 'shadow-lg');
+        document.getElementById('settingsStoreTitle').value = siteSettings.storeTitle;
+        document.getElementById('settingsStoreDescription').value = siteSettings.storeDescription;
+        document.getElementById('settingsPhoneNumber').value = siteSettings.phoneNumber;
+        document.getElementById('settingsShippingText').value = siteSettings.shippingText;
+        document.getElementById('settingsCopyright').value = siteSettings.copyright;
+      }
+    }
+
+    // Render products in manage tab
+    function renderManageProducts() {
+      const container = document.getElementById('manageProductsList');
+      
+      if (allProducts.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-gray-500">
+            <p class="text-xl font-bold mb-2">لا توجد منتجات</p>
+            <p class="text-base">استخدم زر "إضافة منتج" لإضافة منتجات جديدة</p>
+          </div>
+        `;
+        return;
+      }
+
+      const categorizedProducts = {
+        prayer: allProducts.filter(p => p.category === 'prayer'),
+        shawls: allProducts.filter(p => p.category === 'shawls'),
+        hijabs: allProducts.filter(p => p.category === 'hijabs')
+      };
+
+      const categoryNames = {
+        prayer: '🕌 أطقم صلاة',
+        shawls: '🧣 شالات',
+        hijabs: '🧕 جابات'
+      };
+
+      let html = '';
+      
+      Object.keys(categorizedProducts).forEach(category => {
+        if (categorizedProducts[category].length > 0) {
+          html += `
+            <div class="mb-6">
+              <h3 class="text-2xl font-bold mb-4 text-gray-800">${categoryNames[category]}</h3>
+              <div class="space-y-3">
+          `;
+          
+          categorizedProducts[category].forEach(product => {
+            html += `
+              <div class="flex items-center gap-4 bg-gray-50 p-4 rounded-xl border-2 border-gray-200 hover:border-purple-300 transition-all">
+                <img src="${product.imageUrl}" alt="${product.name}" class="w-20 h-20 object-cover rounded-lg" onerror="this.style.background='linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)'; this.alt='الصورة غير متاحة';">
+                <div class="flex-1">
+                  <h4 class="text-lg font-bold text-gray-800">${product.name}</h4>
+                  <p class="text-sm text-gray-600">${product.description}</p>
+                </div>
+                <button onclick="deleteProduct('${product.id}')" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-bold transition-all flex-shrink-0">
+                  🗑️ حذف
+                </button>
+              </div>
+            `;
+          });
+          
+          html += `
+              </div>
+            </div>
+          `;
+        }
+      });
+      
+      container.innerHTML = html;
+    }
+
+    // Add product
+    document.getElementById('addProductForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      // Validate image
+      let imageUrl;
+      if (imageMode === 'upload') {
+        if (!uploadedImageData) {
+          showToast('⚠️ يرجى اختيار صورة للمنتج');
+          return;
+        }
+        imageUrl = uploadedImageData;
+      } else {
+        imageUrl = document.getElementById('imageUrl').value;
+        if (!imageUrl) {
+          showToast('⚠️ يرجى إدخال رابط الصورة');
+          return;
+        }
+      }
+      
+      const submitBtn = document.getElementById('submitBtn');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+      submitBtn.disabled = true;
+      
+      setTimeout(() => {
+        const category = document.getElementById('category').value;
+        const name = document.getElementById('productName').value;
+        const description = document.getElementById('description').value;
+        
+        const newProduct = {
+          id: Date.now().toString(),
+          category,
+          name,
+          description,
+          imageUrl: imageUrl,
+          createdAt: new Date().toISOString()
+        };
+        
+        allProducts.push(newProduct);
+        saveProducts();
+        
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        
+        showToast('✅ تمت إضافة المنتج بنجاح!');
+        document.getElementById('addProductForm').reset();
+        uploadedImageData = null;
+        document.getElementById('imagePreview').classList.add('hidden');
+        toggleControlPanel();
+        showCategory(category);
+      }, 500);
+    });
+
+    // Settings form
+    document.getElementById('settingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      siteSettings.storeTitle = document.getElementById('settingsStoreTitle').value;
+      siteSettings.storeDescription = document.getElementById('settingsStoreDescription').value;
+      siteSettings.phoneNumber = document.getElementById('settingsPhoneNumber').value;
+      siteSettings.shippingText = document.getElementById('settingsShippingText').value;
+      siteSettings.copyright = document.getElementById('settingsCopyright').value;
+      
+      saveSettings();
+      updateSiteSettings();
+      toggleControlPanel();
+      showToast('✅ تم حفظ الإعدادات بنجاح!');
+    });
+
+    // Delete product
+    function deleteProduct(productId) {
+      const product = allProducts.find(p => p.id === productId);
+      if (!product) return;
+      
+      const confirmDiv = document.createElement('div');
+      confirmDiv.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-8 z-[3000] text-center';
+      confirmDiv.innerHTML = `
+        <h3 class="text-2xl font-bold mb-4 text-gray-800">هل أنت متأكد؟</h3>
+        <p class="text-gray-600 mb-6">سيتم حذف "${product.name}"</p>
+        <div class="flex gap-4 justify-center">
+          <button onclick="confirmDelete('${productId}')" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-xl font-bold">حذف</button>
+          <button onclick="cancelDelete()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-3 rounded-xl font-bold">إلغاء</button>
+        </div>
+      `;
+      confirmDiv.id = 'confirmDialog';
+      document.body.appendChild(confirmDiv);
+      
+      const backdrop = document.createElement('div');
+      backdrop.className = 'fixed inset-0 bg-black/50 z-[2999]';
+      backdrop.id = 'confirmBackdrop';
+      backdrop.onclick = cancelDelete;
+      document.body.appendChild(backdrop);
+    }
+
+    function confirmDelete(productId) {
+      allProducts = allProducts.filter(p => p.id !== productId);
+      saveProducts();
+      renderProducts(currentCategory);
+      
+      // Update manage tab if it's open
+      const controlPanel = document.getElementById('controlPanel');
+      const manageTab = document.getElementById('manageTab');
+      if (controlPanel && controlPanel.classList.contains('active') && manageTab && !manageTab.classList.contains('hidden')) {
+        renderManageProducts();
+      }
+      
+      cancelDelete();
+      showToast('✅ تم حذف المنتج بنجاح');
+    }
+
+    function cancelDelete() {
+      const dialog = document.getElementById('confirmDialog');
+      const backdrop = document.getElementById('confirmBackdrop');
+      if (dialog) dialog.remove();
+      if (backdrop) backdrop.remove();
+    }
+
+    // Open image modal
+    function openImageModal(imageUrl) {
+      const modal = document.getElementById('imageModal');
+      const modalImage = document.getElementById('modalImage');
+      modalImage.src = imageUrl;
+      modal.classList.add('active');
+    }
+
+    // Close modal
+    function closeModal() {
+      const modal = document.getElementById('imageModal');
+      modal.classList.remove('active');
+    }
+
+    // Show toast notification
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Initialize
+    loadData();
+    renderProducts(currentCategory);
+  </script>
+  </div>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c5b38c354be132e',t:'MTc2OTcxNTg0MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
